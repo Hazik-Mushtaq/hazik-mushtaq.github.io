@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://hazik-mushtaq.github.io/sitemap.xml

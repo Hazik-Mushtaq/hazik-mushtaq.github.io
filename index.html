@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>Hazik Mushtaq | Web Developer from Kashmir</title>
-  <meta name="description" content="Portfolio of Hazik Mushtaq, a web developer and BCA honours student from Shopian, Kashmir. Projects, experiments, skills and résumé.">
+  <title>Hazik Mushtaq | Software Developer from Kashmir</title>
+  <meta name="description" content="Hazik Mushtaq is a software developer from Shopian, Jammu & Kashmir, India, building practical web applications and software tools. Explore his projects.">
   <meta name="author" content="Hazik Mushtaq">
   <meta name="robots" content="index, follow">
   <link rel="canonical" href="https://hazik-mushtaq.github.io/">
@@ -15,12 +15,12 @@
   <meta property="og:image:alt" content="Hazik Mushtaq, web developer from Kashmir">
   <meta name="theme-color" content="#171922">
   <meta property="og:type" content="profile">
-  <meta property="og:title" content="Hazik Mushtaq | Web Developer from Kashmir">
-  <meta property="og:description" content="Portfolio of Hazik Mushtaq, a web developer and BCA honours student from Shopian, Kashmir. Projects, experiments, skills and résumé.">
+  <meta property="og:title" content="Hazik Mushtaq | Software Developer from Kashmir">
+  <meta property="og:description" content="Hazik Mushtaq is a software developer from Shopian, Jammu & Kashmir, India, building practical web applications and software tools. Explore his projects.">
   <meta property="og:url" content="https://hazik-mushtaq.github.io/">
   <meta property="og:image" content="https://hazik-mushtaq.github.io/og-image.jpg">
   <meta name="twitter:card" content="summary_large_image">
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "ProfilePage", "mainEntity": {"@type": "Person", "name": "Hazik Mushtaq", "url": "https://hazik-mushtaq.github.io/", "image": "https://hazik-mushtaq.github.io/portrait-dark.jpg", "email": "mailto:hazikmushtaq130@gmail.com", "alumniOf": {"@type": "CollegeOrUniversity", "name": "University of Kashmir"}, "jobTitle": "Web Developer", "address": {"@type": "PostalAddress", "addressLocality": "Shopian", "addressRegion": "Jammu and Kashmir", "addressCountry": "IN"}, "sameAs": ["https://github.com/Hazik-Mushtaq", "https://www.linkedin.com/in/hazik-mushtaq-b161a6358"], "knowsAbout": ["HTML", "CSS", "JavaScript", "Supabase", "PostgreSQL"]}}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "ProfilePage", "mainEntity": {"@type": "Person", "name": "Hazik Mushtaq", "url": "https://hazik-mushtaq.github.io/", "image": "https://hazik-mushtaq.github.io/portrait-dark.jpg", "email": "mailto:hazikmushtaq130@gmail.com", "alumniOf": {"@type": "CollegeOrUniversity", "name": "University of Kashmir"}, "jobTitle": "Software Developer", "address": {"@type": "PostalAddress", "addressLocality": "Shopian", "addressRegion": "Jammu and Kashmir", "addressCountry": "IN"}, "sameAs": ["https://github.com/Hazik-Mushtaq", "https://www.linkedin.com/in/hazik-mushtaq-b161a6358"], "knowsAbout": ["HTML", "CSS", "JavaScript", "Supabase", "PostgreSQL"]}}</script>
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap">
   <style>
@@ -932,12 +932,12 @@
       <div class="w">
         <div class="hero">
           <div>
-            <p class="eyebrow reveal">Hazik Mushtaq, developer from Kashmir</p>
+            <p class="eyebrow reveal">Hazik Mushtaq, software developer from Kashmir</p>
             <h1 class="display-1">
               <span data-split>I think in problems.</span>
               <span class="dim" data-split>I build the answers.</span>
             </h1>
-            <p class="lead reveal">I’m Hazik, a web developer from Kashmir. Bring me the messy, unfinished idea, and I’ll shape it into a clear, fast website or web app that people can actually use.</p>
+            <p class="lead reveal">I’m Hazik Mushtaq, a software developer from Shopian, Kashmir. Bring me the messy, unfinished idea, and I’ll shape it into a clear, fast website or web app that people can actually use.</p>
             <div class="btn-group reveal">
               <a href="#contact" class="btn btn-primary">
                 Start a project
@@ -1036,7 +1036,7 @@
       <div class="w">
         <p class="eyebrow reveal">ABOUT</p>
         <h2 class="display-2 reveal">Engineering, design and <span class="dim">product thinking.</span></h2>
-        <p class="lead reveal">I’m Hazik Mushtaq, a developer from Kashmir. I start with the problem, sketch a simple way through it, and keep refining until it feels natural to use.</p>
+        <p class="lead reveal">I’m Hazik Mushtaq, a software developer from Kashmir. I start with the problem, sketch a simple way through it, and keep refining until it feels natural to use.</p>
 
         <div class="fact-list reveal">
           <div class="fact-row">
@@ -1266,7 +1266,7 @@
 
       // ── ROUTER ──
       const views = ['home', 'work', 'lab', 'about', 'contact'];
-      const titles = { home: 'Web Developer', work: 'Work', lab: 'Lab', about: 'About', contact: 'Contact' };
+      const titles = { home: 'Software Developer', work: 'Work', lab: 'Lab', about: 'About', contact: 'Contact' };
 
       function updateIndicator() {
         const activeDock = $('.dock a.on');
@@ -1288,7 +1288,7 @@
         $$('.view').forEach(el => el.classList.toggle('active', el.id === 'view-' + view));
         $$('.dock a').forEach(a => a.classList.toggle('on', a.dataset.view === view));
         $$('.siderail a').forEach(a => a.classList.toggle('on', a.dataset.view === view));
-        document.title = view === 'home' ? 'Hazik Mushtaq | Web Developer from Kashmir' : titles[view] + ' | Hazik Mushtaq';
+        document.title = view === 'home' ? 'Hazik Mushtaq | Software Developer from Kashmir' : titles[view] + ' | Hazik Mushtaq';
         window.scrollTo(0, 0);
         $$('nav a').forEach(a => a.classList.contains('on') ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
         updateIndicator();
