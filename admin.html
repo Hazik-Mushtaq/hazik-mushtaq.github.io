@@ -1,0 +1,75 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Inbox | Hazik Mushtaq</title>
+<style>
+:root{--bg:#eef0f4;--card:#fff;--tx:#151a26;--dim:#5b6375;--line:#d5d9e2;--ac:#1f4fbf;color-scheme:light}
+@media(prefers-color-scheme:dark){:root{--bg:#141721;--card:#1c202d;--tx:#eceef4;--dim:#9aa2b5;--line:#303647;--ac:#7ea2ff;color-scheme:dark}}
+*{box-sizing:border-box}body{margin:0;padding:20px;background:var(--bg);color:var(--tx);font:14px/1.55 Manrope,system-ui,sans-serif}
+input,select,textarea,button{font:inherit;color:inherit;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:9px 11px;max-width:100%}
+button{cursor:pointer}:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
+h1{font-size:28px;letter-spacing:-.03em;margin:0 0 4px}.bar{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0}
+.cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:20px;align-items:start}@media(max-width:800px){.cols{grid-template-columns:1fr}}
+.row{display:block;width:100%;text-align:left;border-width:0 0 1px;border-radius:0;padding:13px}.row[aria-current=true]{box-shadow:inset 3px 0 var(--ac)}
+small{display:block;color:var(--dim)}#detail{background:var(--card);padding:22px;border-radius:14px;overflow-wrap:anywhere}pre{white-space:pre-wrap;font:inherit}textarea{width:100%}
+[hidden]{display:none!important}
+</style></head><body>
+<form id="login" class="bar"><input name="email" type="email" placeholder="Email" aria-label="Email" required><input name="password" type="password" placeholder="Password" aria-label="Password" required><button>Sign in</button></form>
+<p id="msg" role="status"></p>
+<main id="app" hidden><h1>Inbox</h1><div id="counts"></div>
+<div class="bar"><input id="q" type="search" placeholder="Search" aria-label="Search"><select id="project_id" aria-label="Project"></select><select id="category" aria-label="Category"></select><select id="status" aria-label="Status"></select><input id="from" type="date" aria-label="From date"><button id="refresh">Refresh</button><button id="out">Sign out</button></div>
+<div class="cols"><div id="list"></div><section id="detail">Select a submission to read it.</section></div></main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script>
+const db = supabase.createClient('YOUR_SUPABASE_URL', 'YOUR_ANON_KEY');
+const $ = id => document.getElementById(id);
+const el = (tag, text, props = {}) => Object.assign(document.createElement(tag), { textContent: text ?? '', ...props });
+const STATUS = ['new','reviewing','in_progress','completed','closed'], PRIORITY = ['low','normal','high','urgent'];
+let rows = [], current;
+const options = (s, values, all) => s.replaceChildren(...(all ? [el('option', all, { value: '' })] : []), ...values.map(v => el('option', v.replace('_', ' '), { value: v })));
+const check = r => { if (r.error) { $('msg').textContent = r.error.message; throw r.error; } return r.data; };
+options($('category'), ['bug','change','feature','feedback','usability','enquiry','other'], 'All categories');
+options($('status'), STATUS, 'All statuses');
+async function load() {
+  rows = check(await db.from('submissions').select('*').order('created_at', { ascending: false }).limit(500));
+  const picked = $('project_id').value;
+  options($('project_id'), check(await db.from('projects').select('id').order('id')).map(p => p.id), 'All projects');
+  $('project_id').value = picked;
+  draw();
+}
+function draw() {
+  $('counts').textContent = STATUS.map(s => `${rows.filter(r => r.status === s).length} ${s.replace('_', ' ')}`).join(', ') + ' (latest 500)';
+  const q = $('q').value.toLowerCase(), from = $('from').value;
+  const shown = rows.filter(r => ['project_id','category','status'].every(k => !$(k).value || r[k] === $(k).value)
+    && (!from || new Date(r.created_at) >= new Date(from + 'T00:00'))
+    && [r.ref, r.title, r.description, r.email, r.name].join(' ').toLowerCase().includes(q));
+  $('list').replaceChildren(...shown.map(r => {
+    const b = el('button', r.title, { className: 'row', onclick: () => { current = r.id; draw(); show(r); } });
+    b.setAttribute('aria-current', r.id === current);
+    b.append(el('small', `${r.project_id}, ${r.category}, ${r.status.replace('_', ' ')}, ${r.priority}, ${new Date(r.created_at).toLocaleString()}`));
+    return b;
+  }));
+  if (!shown.length) $('list').append(el('p', rows.length ? 'Nothing matches these filters.' : 'No submissions yet. Send a test report from a connected site.'));
+}
+async function show(r) {
+  const notes = check(await db.from('notes').select('*').eq('submission_id', r.id).order('id'));
+  const log = check(await db.from('activity').select('*').eq('submission_id', r.id).order('id'));
+  if (current !== r.id) return;
+  const pick = (key, values) => { const s = el('select', '', { ariaLabel: key }); options(s, values); s.value = r[key];
+    s.onchange = async () => { check(await db.from('submissions').update({ [key]: s.value }).eq('id', r.id)); r[key] = s.value; draw(); show(r); }; return s; };
+  const note = el('textarea', '', { rows: 3, ariaLabel: 'Internal note' });
+  const add = el('button', 'Add note', { onclick: async () => { if (!note.value.trim()) return; check(await db.from('notes').insert({ submission_id: r.id, body: note.value.trim() })); show(r); } });
+  const line = (t, d) => el('p', `${new Date(d).toLocaleString()}: ${t}`);
+  $('detail').replaceChildren(el('h2', r.title), el('small', `${r.ref}, ${r.project_id}, ${r.category}`), el('pre', r.description),
+    ...Object.entries({ Page: r.page, Version: r.version, Name: r.name, Email: r.email, ...r.meta }).filter(x => x[1]).map(([k, v]) => el('p', `${k}: ${v}`)),
+    pick('status', STATUS), ' ', pick('priority', PRIORITY), el('h3', 'Internal notes'), ...notes.map(n => line(n.body, n.created_at)), note, add,
+    el('h3', 'Activity'), line('Received', r.created_at), ...log.map(a => line(a.change, a.created_at)));
+}
+async function start() {
+  const { data } = await db.auth.getSession();
+  $('login').hidden = !!data.session; $('app').hidden = !data.session;
+  if (data.session) await load();
+}
+$('login').onsubmit = async e => { e.preventDefault(); check(await db.auth.signInWithPassword(Object.fromEntries(new FormData(e.target)))); $('msg').textContent = ''; start(); };
+$('out').onclick = async () => { await db.auth.signOut(); location.reload(); };
+$('refresh').onclick = load;
+['q','project_id','category','status','from'].forEach(i => $(i).oninput = draw);
+start();
+</script></body></html>
