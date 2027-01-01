@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -1200,8 +1199,9 @@ async function loadLic(){
   try{list=check(await table().select('*').order('pending',{ascending:false}).order('created_at',{ascending:false}))||[];badge(list.filter(l=>l.pending).length);draw()}
   catch(e){$('licList').textContent='Could not load. Run licences.sql in Supabase. '+e.message}
 }
+const PERIOD={0:'lifetime',30:'1 month',90:'3 months',180:'6 months',365:'1 year'};
 const left=l=>{
-  if(l.pending)return 'Waiting for approval';
+  if(l.pending)return 'Waiting for approval'+(PERIOD[l.requested_days]?' · asked for '+PERIOD[l.requested_days]:'');
   if(!l.expires_at)return 'Lifetime';
   const d=Math.ceil((new Date(l.expires_at)-Date.now())/DAY);
   return d>0?`${d} ${d===1?'day':'days'} left · until ${date(l.expires_at)}`:`Ended ${date(l.expires_at)}`;
@@ -1220,7 +1220,10 @@ function draw(){
     const btn=(t,fn,kind='')=>{const b=make('button',t,{type:'button',className:kind});b.onclick=async()=>{b.disabled=true;await fn();b.disabled=false};acts.append(b)};
     const set=body=>run(table().update(body).eq('code',l.code));
     if(l.pending){
-      btn(period==='until a date'?'Approve to chosen date':'Approve · '+period,async()=>{const end=periodEnd();if(end!==undefined&&await set({pending:false,blocked:false,expires_at:end}))toast('Device approved')},'go');
+      const asked=PERIOD[l.requested_days];
+      const approve=async end=>{if(await set({pending:false,blocked:false,expires_at:end}))toast('Device approved')};
+      if(asked)btn('Approve · '+asked,()=>approve(l.requested_days?new Date(Date.now()+l.requested_days*DAY).toISOString():null),'go');
+      if(period!==asked)btn(period==='until a date'?'Approve to chosen date':(asked?'Instead: ':'Approve · ')+period,async()=>{const end=periodEnd();if(end!==undefined)await approve(end)},asked?'':'go');
     }else btn(l.blocked?'Resume':'Stop',()=>set({blocked:!l.blocked}));
     if(l.expires_at&&!l.pending)btn('+30 days',()=>set({expires_at:new Date(Math.max(Date.now(),new Date(l.expires_at))+30*DAY).toISOString()}));
     btn('Copy',()=>copy(l.code));

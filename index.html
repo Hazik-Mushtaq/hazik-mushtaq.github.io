@@ -927,6 +927,12 @@
 }
 @media(max-width:360px){.brand b{display:none}.dock a{font-size:8.5px;letter-spacing:0}}
 @media(max-height:500px) and (orientation:landscape){.dock{height:52px;bottom:8px}.dock a span:not(.icon){display:none}}
+.plans{display:grid;grid-template-columns:repeat(auto-fit,minmax(88px,1fr));gap:8px}.plans[hidden]{display:none}
+.plans label{position:relative;cursor:pointer;display:grid}.plans input{position:absolute;opacity:0;width:1px;height:1px;padding:0}
+.plans span{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:58px;padding:10px 6px;border-radius:16px;border:2px solid var(--hair);text-align:center}
+.plans b{font-size:13px}.plans strong{font-size:18px}.plans small{font-size:11px;color:var(--tx2)}
+.plans input:checked+span{border-color:var(--ac);background:color-mix(in srgb,var(--ac) 12%,transparent)}
+.plans input:focus-visible+span{outline:2px solid var(--ac);outline-offset:2px}
 </style>
 </head>
 <body>
@@ -1192,6 +1198,7 @@
 <input id="deskCode" placeholder="XXXX-XXXX-XXXX-XXXX" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" enterkeyhint="next" aria-label="Device code">
 <button type="button" class="desk-link" id="deskPaste">Paste code</button>
 <input id="deskName" placeholder="Your name or shop" autocomplete="name" maxlength="80" enterkeyhint="send" aria-label="Your name or shop">
+<div class="plans" id="deskPlans" role="radiogroup" aria-label="Choose a plan"></div>
 <button type="button" class="desk-btn" id="deskSend">Request activation</button><span class="desk-msg" id="deskMsg" role="status"></span>
 <div class="desk-more"><a class="desk-link" id="deskBack" hidden>Back to CSC Print Studio</a><button type="button" class="desk-link" id="deskNew" hidden>Use another code</button></div></article>
 <article class="desk-card glass"><h3>Chat</h3><p>Ask a question or follow up on a request.</p><button type="button" class="desk-btn soft" data-widget="chat">Open chat</button></article>
@@ -1514,6 +1521,26 @@
     if (e.status === 401 || e.status === 403 || e.code === '42501') return 'The server refused the request. Please contact Hazik.' + ref;
     return (e.message ? e.message.slice(0, 160) : 'The server could not take the request.') + ref;
   };
+  /* ══════ YOUR PLANS AND PRICES ══════
+     Type each price between the quotes, for example price: '₹500'. An empty price is simply not shown.
+     note is an optional short offer, for example note: '2 months free'. Keep the days values as they are
+     (0, 30, 90, 180 or 365); remove a line to stop offering that plan. */
+  const PLANS = [
+    { days: 30,  label: '1 month',  price: '', note: '' },
+    { days: 90,  label: '3 months', price: '', note: '' },
+    { days: 365, label: '1 year',   price: '', note: '' }
+  ];
+  let plan = PLANS[0]?.days ?? null;
+  PLANS.forEach(p => {
+    const label = document.createElement('label'), radio = document.createElement('input'), box = document.createElement('span');
+    radio.type = 'radio'; radio.name = 'plan'; radio.checked = p.days === plan;
+    radio.onchange = () => { plan = p.days; if (sentCode) { sentCode = ''; paint(); say('Plan changed. Tap Request activation to send it.'); } };
+    [['b', p.label], ['strong', p.price], ['small', p.note]].forEach(([tag, text]) => {
+      if (!text) return;
+      const n = document.createElement(tag); n.textContent = text; box.append(n);
+    });
+    label.append(radio, box); $id('deskPlans').append(label);
+  });
   const step = n => [...$id('steps').children].forEach((li, i) => li.classList.toggle('on', i < n));
   let sentCode = ''; // only for this visit, so a new visit can always apply
   const waiting = () => full() && sentCode === code.value;
@@ -1527,6 +1554,7 @@
     fresh.hidden = !(done || waiting());
     back.hidden = !(done && back.href);
     $id('deskPaste').hidden = done;
+    $id('deskPlans').hidden = done || !PLANS.length;
   }
 
   // true = approved, false = not yet, null = could not check
@@ -1559,7 +1587,11 @@
     const c = code.value;
     try {
       if (await check() === true) return;
-      await rpc('request_device', { p_code: c, p_name: who });
+      try { await rpc('request_device', { p_code: c, p_name: who, p_days: plan }); }
+      catch (e) {
+        if (e?.code !== 'PGRST202') throw e;
+        await rpc('request_device', { p_code: c, p_name: who }); // database not updated for plans yet
+      }
       store.set('deskName', who); sentCode = c;
       say('Request sent. Waiting for approval; this page updates by itself.');
       watch();
