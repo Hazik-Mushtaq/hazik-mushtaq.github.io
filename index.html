@@ -933,6 +933,41 @@
 .plans b{font-size:13px}.plans strong{font-size:18px}.plans small{font-size:11px;color:var(--tx2)}
 .plans input:checked+span{border-color:var(--ac);background:color-mix(in srgb,var(--ac) 12%,transparent)}
 .plans input:focus-visible+span{outline:2px solid var(--ac);outline-offset:2px}
+/* ── Checkout: shown only to visitors arriving from the app ── */
+body:not(.from-app) [data-view="support"]{display:none!important}
+body:not(.from-app) .dock{grid-template-columns:repeat(5,minmax(0,1fr))!important}
+.ck{width:min(900px,100% - 28px);margin:0 auto;display:grid;grid-template-columns:.85fr 1.15fr;border-radius:28px;overflow:hidden;background:var(--bg2);border:1px solid var(--hair);box-shadow:0 40px 80px -40px rgba(8,12,30,.55)}
+.ck-side{display:flex;flex-direction:column;gap:20px;padding:40px 34px;color:#f4f6ff;background:radial-gradient(120% 80% at 0 0,#31509c,transparent 70%),#101735}
+.ck-brand{font-size:12px;font-weight:700;color:#e6cd93}.ck-side h2{font-size:32px;line-height:1.1;letter-spacing:-.035em}
+.ck-side ul{list-style:none;display:grid;gap:10px;font-size:13px;color:#c9d0e8}.ck-side li::before{content:"✓";color:#e6cd93;margin-right:10px}
+.ck-device{margin-top:auto;padding-top:18px;border-top:1px solid #ffffff22}.ck-device span{display:block;font-size:11px;color:#9ea8c9}.ck-device b{font:600 15px ui-monospace,Menlo,monospace;letter-spacing:.05em}
+.ck-main{padding:32px 36px;min-width:0;display:flex;flex-direction:column}
+.ck-steps{list-style:none;display:flex;gap:18px;margin-bottom:28px;font-size:12px;font-weight:700;color:var(--tx3);counter-reset:k}
+.ck-steps li{counter-increment:k;display:flex;align-items:center;gap:7px}.ck-steps li[hidden]{display:none}
+.ck-steps li::before{content:counter(k);width:22px;height:22px;display:grid;place-items:center;border-radius:50%;border:1px solid currentColor;font-size:11px}
+.ck-steps li.on{color:var(--tx)}.ck-steps li.on::before{background:var(--ac);border-color:var(--ac);color:#fff}.ck-steps li.past::before{content:"✓"}
+.ck-pane{display:flex;flex-direction:column;gap:14px;animation:fadeUp .45s var(--e)}.ck-pane[hidden]{display:none}.ck-pane h3{font-size:21px;letter-spacing:-.025em}
+.ck-sub{font-size:13px;color:var(--tx2)}.ck-plans{display:grid;gap:8px}.ck-plans label{position:relative;cursor:pointer}
+.ck-plans input{position:absolute;opacity:0;width:1px;height:1px}
+.ck-plans label>span{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:58px;padding:10px 18px 10px 48px;border-radius:14px;border:1px solid var(--hair);background:var(--card)}
+.ck-plans label>span::before{content:"";position:absolute;left:18px;width:16px;height:16px;border-radius:50%;border:1.5px solid var(--tx3)}
+.ck-plans input:checked+span{border-color:var(--ac);box-shadow:0 0 0 1px var(--ac)}.ck-plans input:checked+span::before{border:5px solid var(--ac)}
+.ck-plans input:focus-visible+span{outline:2px solid var(--ac);outline-offset:2px}
+.ck-plans b{font-size:14px}.ck-plans small{display:block;font-size:11px;color:var(--ac);font-weight:700}.ck-plans strong{font-size:17px}
+.ck-field{font-size:12px;font-weight:700;color:var(--tx2)}.ck-field input{display:block;width:100%;margin-top:6px;min-height:50px;padding:0 16px;border-radius:14px;border:1px solid var(--hair);background:var(--card);color:var(--tx);font:500 16px var(--font)}
+.ck-field input:focus{outline:2px solid var(--ac);outline-offset:1px}
+.ck-btn{display:flex;align-items:center;justify-content:center;min-height:52px;width:100%;border-radius:14px;background:var(--ac);color:#fff;font:700 14px var(--font);box-shadow:0 14px 28px -16px var(--ac)}
+.ck-btn:disabled{opacity:.6;cursor:default}.ck-btn.ghost{background:none;color:var(--tx);border:1px solid var(--hair);box-shadow:none}
+@media(min-width:701px){.ck-btn.ghost#payApp{display:none}}
+.ck-qr{align-self:center;min-width:208px;min-height:208px;padding:12px;border-radius:18px;background:#fff;color:#222;font-size:12px;text-align:center}.ck-qr img,.ck-qr canvas{margin:auto}
+.ck-upi{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 16px;border-radius:14px;border:1px dashed var(--hair);font-size:13px;overflow-wrap:anywhere}.ck-upi button{color:var(--ac);font-weight:700}
+.ck-link{align-self:center;min-height:40px;font-size:12px;font-weight:700;color:var(--tx3)}
+.ck-center{align-items:center;text-align:center;padding:34px 0}
+.ck-spin{width:58px;height:58px;border-radius:50%;border:3px solid var(--hair);border-top-color:var(--ac);animation:ckspin 1s linear infinite}@keyframes ckspin{to{transform:rotate(360deg)}}
+.ck-tick{width:64px;height:64px;display:grid;place-items:center;border-radius:50%;background:#1f8f4e;color:#fff;font-style:normal;font-size:30px}
+.ck-msg{min-height:20px;margin:10px 0 0;font-size:13px;text-align:center;color:var(--tx2)}
+.ck-main>.ck-link{margin-top:auto}
+@media(max-width:760px){.ck{grid-template-columns:minmax(0,1fr);border-radius:22px}.ck-side{padding:22px;gap:12px}.ck-side h2{font-size:24px}.ck-side ul{display:none}.ck-main{padding:22px 18px}.ck-steps{gap:12px;margin-bottom:20px}}
 </style>
 </head>
 <body>
@@ -968,7 +1003,7 @@
         <svg viewBox="0 0 24 24"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
       </span>
     </a>
-  <a href="#support" data-view="support" aria-label="Client desk"><span class="icon"><svg viewBox="0 0 24 24"><path d="M12 3l7 3v5c0 5-3 8-7 10-4-2-7-5-7-10V6z"/><path d="M9 12l2 2 4-4"/></svg></span></a>
+  <a href="#support" data-view="support" aria-label="Activate"><span class="icon"><svg viewBox="0 0 24 24"><path d="M12 3l7 3v5c0 5-3 8-7 10-4-2-7-5-7-10V6z"/><path d="M9 12l2 2 4-4"/></svg></span></a>
 </nav>
 
   <!-- ── TOP BAR ── -->
@@ -979,7 +1014,6 @@
     </a>
     <div class="tr">
       <div class="av"><span class="dot"></span><span>BCA honours student</span></div>
-      <a class="act" href="#support">Activate</a>
       <button class="theme-toggle" id="themeToggle" aria-label="Toggle theme">
         <span class="icon icon-sm sun">
           <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="5"/><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/></svg>
@@ -1188,22 +1222,50 @@
       </div>
     </section>
   <section class="view" id="view-support">
-<div class="desk">
-<p class="desk-eye">Client desk</p>
-<h2 class="desk-title">Your device, <span class="dim">approved in three steps.</span></h2>
-<ol class="steps" id="steps"><li class="on">Device code</li><li>Request</li><li>Approved</li></ol>
-<div class="desk-grid">
-<article class="desk-card wide glass" id="deskCard">
-<h3>Activate a device</h3><p>Your code from CSC Print Studio, plus your name or shop.</p>
-<input id="deskCode" placeholder="XXXX-XXXX-XXXX-XXXX" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" enterkeyhint="next" aria-label="Device code">
-<button type="button" class="desk-link" id="deskPaste">Paste code</button>
-<input id="deskName" placeholder="Your name or shop" autocomplete="name" maxlength="80" enterkeyhint="send" aria-label="Your name or shop">
-<div class="plans" id="deskPlans" role="radiogroup" aria-label="Choose a plan"></div>
-<button type="button" class="desk-btn" id="deskSend">Request activation</button><span class="desk-msg" id="deskMsg" role="status"></span>
-<div class="desk-more"><a class="desk-link" id="deskBack" hidden>Back to CSC Print Studio</a><button type="button" class="desk-link" id="deskNew" hidden>Use another code</button></div></article>
-<article class="desk-card glass"><h3>Chat</h3><p>Ask a question or follow up on a request.</p><button type="button" class="desk-btn soft" data-widget="chat">Open chat</button></article>
-<article class="desk-card glass"><h3>Report a problem</h3><p>Something broken or confusing? Tell me what happened.</p><button type="button" class="desk-btn soft" data-widget="report">Send a report</button></article>
-</div></div>
+<div class="ck">
+  <aside class="ck-side">
+    <p class="ck-brand">CSC Print Studio</p>
+    <h2>Activate this device</h2>
+    <ul><li>Full-quality PVC card printing</li><li>Download ready A4 sheets</li><li>Unlocks by itself after approval</li></ul>
+    <div class="ck-device"><span>Device</span><b id="deskCode"></b></div>
+  </aside>
+  <div class="ck-main">
+    <ol class="ck-steps" id="steps"><li>Plan</li><li id="payStep">Payment</li><li>Approval</li></ol>
+
+    <form id="ckPlan" class="ck-pane" novalidate>
+      <h3>Choose your plan</h3>
+      <div class="ck-plans" id="deskPlans" role="radiogroup" aria-label="Plan"></div>
+      <label class="ck-field">Your name or shop<input id="deskName" autocomplete="name" maxlength="80" enterkeyhint="send"></label>
+      <button class="ck-btn" id="ckNext"></button>
+    </form>
+
+    <div id="ckPay" class="ck-pane" hidden>
+      <h3>Pay <span id="payAmount"></span></h3>
+      <p class="ck-sub">Scan with any UPI app, then send your request.</p>
+      <div class="ck-qr" id="payQr"></div>
+      <a class="ck-btn ghost" id="payApp">Open UPI app</a>
+      <div class="ck-upi"><span id="payId"></span><button type="button" id="payCopy">Copy</button></div>
+      <button type="button" class="ck-btn" id="paySent">I have paid, send request</button>
+      <button type="button" class="ck-link" id="payBack">Change plan</button>
+    </div>
+
+    <div id="ckWait" class="ck-pane ck-center" hidden>
+      <i class="ck-spin" aria-hidden="true"></i>
+      <h3>Waiting for approval</h3>
+      <p class="ck-sub" id="waitText"></p>
+      <button type="button" class="ck-link" id="deskAgain">Change plan or send again</button>
+    </div>
+
+    <div id="ckDone" class="ck-pane ck-center" hidden>
+      <i class="ck-tick" aria-hidden="true">✓</i>
+      <h3>Device approved</h3>
+      <p class="ck-sub">Go back to the CSC Print Studio tab. It unlocks by itself.</p>
+    </div>
+
+    <p class="ck-msg" id="deskMsg" role="status"></p>
+    <button type="button" class="ck-link" data-widget="chat">Need help? Chat with me</button>
+  </div>
+</div>
 </section>
 </main>
 
@@ -1240,7 +1302,7 @@
       </span>
       <span>Contact</span>
     </a>
-  <a href="#support" data-view="support"><span class="icon"><svg viewBox="0 0 24 24"><path d="M12 3l7 3v5c0 5-3 8-7 10-4-2-7-5-7-10V6z"/><path d="M9 12l2 2 4-4"/></svg></span><span>Desk</span></a>
+  <a href="#support" data-view="support"><span class="icon"><svg viewBox="0 0 24 24"><path d="M12 3l7 3v5c0 5-3 8-7 10-4-2-7-5-7-10V6z"/><path d="M9 12l2 2 4-4"/></svg></span><span>Activate</span></a>
 </nav>
 
   <script>
@@ -1354,7 +1416,7 @@
 
       // ── ROUTER ──
       const views = ['home', 'work', 'lab', 'about', 'contact', 'support'];
-      const titles = { home: 'Software Developer', work: 'Work', lab: 'Lab', about: 'About', contact: 'Contact', support: 'Client desk' };
+      const titles = { home: 'Software Developer', work: 'Work', lab: 'Lab', about: 'About', contact: 'Contact', support: 'Activate' };
 
       function updateIndicator() {
         const activeDock = $('.dock a.on');
@@ -1372,7 +1434,7 @@
 
       function route() {
         const hash = location.hash.slice(1);
-        const view = views.includes(hash) ? hash : 'home';
+        const view = views.includes(hash) && (hash !== 'support' || document.body.classList.contains('from-app')) ? hash : 'home';
         $$('.view').forEach(el => el.classList.toggle('active', el.id === 'view-' + view));
         $$('.dock a').forEach(a => a.classList.toggle('on', a.dataset.view === view));
         $$('.siderail a').forEach(a => a.classList.toggle('on', a.dataset.view === view));
@@ -1382,6 +1444,9 @@
         updateIndicator();
       }
 
+      let cameFromApp = /[?&#](device|code|device_id|deviceId)=/.test(location.search + location.hash);
+      try { cameFromApp = cameFromApp || !!sessionStorage.getItem('deskCode'); } catch (e) {}
+      document.body.classList.toggle('from-app', cameFromApp);
       window.addEventListener('hashchange', route);
       window.addEventListener('resize', updateIndicator);
       document.fonts?.ready.then(updateIndicator);
@@ -1483,161 +1548,140 @@
 <div id="aura" aria-hidden="true"></div>
 <script>
 (() => {
-  const $id = id => document.getElementById(id);
-  const code = $id('deskCode'), name = $id('deskName'), btn = $id('deskSend');
-  const fresh = $id('deskNew'), back = $id('deskBack');
-  const say = t => $id('deskMsg').textContent = t;
-  const store = {
-    get: k => { try { return localStorage.getItem(k) || ''; } catch { return ''; } },
-    set: (k, v) => { try { localStorage.setItem(k, v); } catch {} }
-  };
-  const group = h => (h.slice(0, 16).match(/.{1,4}/g) || []).join('-');
-  const tidy = v => group(v.toUpperCase().replace(/[^0-9A-F]/g, ''));
-  // Finds a code inside a longer message such as "Device code: 1A2B-..."
-  const extract = v => {
-    const m = String(v).match(/(?<![0-9A-Z])(?:[0-9A-F]{4}[\s-]?){3}[0-9A-F]{4}(?![0-9A-Z])/i);
-    return m ? tidy(m[0]) : tidy(String(v));
-  };
-  const full = () => code.value.length === 19;
-  let timer, busy = false, done = false;
-
-  const rpc = async (fn, body) => {
-    const res = await fetch('https://tipqdjloatfnfklmfcte.supabase.co/rest/v1/rpc/' + fn, { method: 'POST',
-      headers: { apikey: 'sb_publishable_p7PZ_N1EnwROQz90R9uJpA_vjrLFvNj', 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
-    const text = await res.text();
-    if (!res.ok) {
-      let info = {};
-      try { info = JSON.parse(text); } catch {}
-      throw { status: res.status, code: info.code || '', message: info.message || '' };
-    }
-    return text ? JSON.parse(text) : null;
-  };
-  // Says what actually went wrong, so it can be fixed
-  const reason = e => {
-    if (!e?.status) return navigator.onLine === false ? 'You are offline. Connect to the internet and try again.'
-      : 'Could not reach the server. Try again in a minute; if it continues, contact Hazik.';
-    const ref = ` (error ${e.status}${e.code ? ' ' + e.code : ''})`;
-    if (e.code === 'PGRST202') return 'Activation is not set up on the server yet. Please contact Hazik.' + ref;
-    if (e.status === 401 || e.status === 403 || e.code === '42501') return 'The server refused the request. Please contact Hazik.' + ref;
-    return (e.message ? e.message.slice(0, 160) : 'The server could not take the request.') + ref;
-  };
   /* ══════ YOUR PLANS AND PRICES ══════
-     Type each price between the quotes, for example price: '₹500'. An empty price is simply not shown.
-     note is an optional short offer, for example note: '2 months free'. Keep the days values as they are
-     (0, 30, 90, 180 or 365); remove a line to stop offering that plan. */
+     Type each price between the quotes, for example price: '₹500'. note is an optional short offer.
+     Keep the days values as they are (0, 30, 90, 180 or 365). */
   const PLANS = [
     { days: 30,  label: '1 month',  price: '', note: '' },
     { days: 90,  label: '3 months', price: '', note: '' },
     { days: 365, label: '1 year',   price: '', note: '' }
   ];
-  let plan = PLANS[0]?.days ?? null;
-  PLANS.forEach(p => {
-    const label = document.createElement('label'), radio = document.createElement('input'), box = document.createElement('span');
-    radio.type = 'radio'; radio.name = 'plan'; radio.checked = p.days === plan;
-    radio.onchange = () => { plan = p.days; if (sentCode) { sentCode = ''; paint(); say('Plan changed. Tap Request activation to send it.'); } };
-    [['b', p.label], ['strong', p.price], ['small', p.note]].forEach(([tag, text]) => {
-      if (!text) return;
-      const n = document.createElement(tag); n.textContent = text; box.append(n);
-    });
-    label.append(radio, box); $id('deskPlans').append(label);
-  });
-  const step = n => [...$id('steps').children].forEach((li, i) => li.classList.toggle('on', i < n));
-  let sentCode = ''; // only for this visit, so a new visit can always apply
-  const waiting = () => full() && sentCode === code.value;
-  const stop = () => clearInterval(timer);
+  /* ══════ YOUR UPI PAYMENT DETAILS ══════
+     The payment step appears only when the UPI ID here and the plan's price above are both filled. */
+  const PAY = { upi: '', name: 'Hazik Mushtaq' };
 
-  function paint() {
-    $id('deskCard').classList.toggle('done', done);
-    step(done ? 3 : waiting() ? 2 : 1);
-    btn.disabled = done || busy || waiting();
-    btn.textContent = done ? 'Approved ✓' : waiting() ? 'Request sent ✓' : 'Request activation';
-    fresh.hidden = !(done || waiting());
-    back.hidden = !(done && back.href);
-    $id('deskPaste').hidden = done;
-    $id('deskPlans').hidden = done || !PLANS.length;
+  const $id = id => document.getElementById(id);
+  const name = $id('deskName');
+  const say = t => $id('deskMsg').textContent = t;
+  const keep = (store, k, v) => { try { window[store].setItem(k, v); } catch {} };
+  const read = (store, k) => { try { return window[store].getItem(k) || ''; } catch { return ''; } };
+  let code = '', plan = PLANS[PLANS.length - 1], timer, busy = false;
+
+  const amount = () => Number(String(plan.price).replace(/[^0-9.]/g, '')) || 0;
+  const payable = () => !!PAY.upi && amount() > 0;
+
+  const rpc = async (fn, body) => {
+    const res = await fetch('https://tipqdjloatfnfklmfcte.supabase.co/rest/v1/rpc/' + fn, { method: 'POST',
+      headers: { apikey: 'sb_publishable_p7PZ_N1EnwROQz90R9uJpA_vjrLFvNj', 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+    const text = await res.text();
+    if (!res.ok) { let info = {}; try { info = JSON.parse(text); } catch {} throw { status: res.status, code: info.code || '', message: info.message || '' }; }
+    return text ? JSON.parse(text) : null;
+  };
+  const reason = e => !e?.status ? 'Could not reach the server. Check your internet and try again.'
+    : `${e.message ? e.message.slice(0, 140) : 'The request could not be sent.'} (error ${e.status}${e.code ? ' ' + e.code : ''})`;
+
+  function show(id) {
+    ['ckPlan', 'ckPay', 'ckWait', 'ckDone'].forEach(x => $id(x).hidden = x !== id);
+    const at = { ckPlan: 0, ckPay: 1, ckWait: 2, ckDone: 3 }[id];
+    [...$id('steps').children].forEach((li, i) => { li.classList.toggle('on', i === at); li.classList.toggle('past', i < at); });
+    say('');
+  }
+  function labels() {
+    $id('payStep').hidden = !payable();
+    $id('ckNext').textContent = payable() ? 'Continue to payment' : 'Request activation';
   }
 
-  // true = approved, false = not yet, null = could not check
-  async function check() {
-    const c = code.value;
-    if (!full()) return false;
-    let ok;
-    try { ok = await rpc('check_device', { p_code: c }); } catch { return null; }
-    if (c !== code.value) return false;
-    if (ok !== true) return false;
-    stop(); done = true; paint();
-    say('This device is approved. Return to CSC Print Studio; it unlocks there.');
+  PLANS.forEach(p => {
+    const row = document.createElement('label'), radio = document.createElement('input'), box = document.createElement('span'), left = document.createElement('span');
+    radio.type = 'radio'; radio.name = 'plan'; radio.checked = p === plan;
+    radio.onchange = () => { plan = p; labels(); };
+    const add = (to, tag, text) => { if (!text) return; const n = document.createElement(tag); n.textContent = text; to.append(n); };
+    add(left, 'b', p.label); add(left, 'small', p.note); box.append(left); add(box, 'strong', p.price);
+    row.append(radio, box); $id('deskPlans').append(row);
+  });
+
+  async function approved() {
+    const c = code;
+    try { if (await rpc('check_device', { p_code: c }) !== true || c !== code) return false; } catch { return false; }
+    clearInterval(timer); show('ckDone'); return true;
+  }
+  function wait() {
+    $id('waitText').textContent = `${plan.label} plan requested. This page updates by itself.`;
+    show('ckWait'); clearInterval(timer);
+    timer = setInterval(() => { if (!document.hidden) approved(); }, 6000);
+  }
+
+  async function send(button) {
+    const who = name.value.trim();
+    if (busy) return;
+    busy = true; button.disabled = true; say('Sending…');
+    const body = { p_code: code, p_name: who };
+    try {
+      try { await rpc('request_device', { ...body, p_days: plan.days }); }
+      catch (e) { if (e?.code !== 'PGRST202') throw e; await rpc('request_device', body); }
+      keep('localStorage', 'deskName', who); keep('sessionStorage', 'deskSent', String(plan.days));
+      wait(); approved();
+    } catch (e) { console.error(e); say(reason(e)); }
+    finally { busy = false; button.disabled = false; }
+  }
+
+  function payment() {
+    const link = `upi://pay?pa=${encodeURIComponent(PAY.upi)}&pn=${encodeURIComponent(PAY.name)}&am=${amount()}&cu=INR&tn=${encodeURIComponent('Device ' + code)}`;
+    $id('payAmount').textContent = plan.price;
+    $id('payId').textContent = PAY.upi;
+    $id('payApp').href = link;
+    const box = $id('payQr'), draw = () => { box.replaceChildren(); new QRCode(box, { text: link, width: 184, height: 184, correctLevel: QRCode.CorrectLevel.M }); };
+    box.textContent = '';
+    if (window.QRCode) draw();
+    else {
+      const js = document.createElement('script');
+      js.src = 'https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js';
+      js.onload = draw; js.onerror = () => box.textContent = 'QR could not load. Use the UPI ID below.';
+      document.head.append(js);
+    }
+    show('ckPay');
+  }
+
+  $id('ckPlan').onsubmit = e => {
+    e.preventDefault();
+    if (!name.value.trim()) { name.focus(); return say('Enter your name or shop.'); }
+    payable() ? payment() : send($id('ckNext'));
+  };
+  $id('paySent').onclick = () => send($id('paySent'));
+  $id('payBack').onclick = () => show('ckPlan');
+  $id('payCopy').onclick = () => navigator.clipboard.writeText(PAY.upi).then(() => say('UPI ID copied.'), () => say('Press and hold the UPI ID to copy it.'));
+  $id('deskAgain').onclick = () => { clearInterval(timer); keep('sessionStorage', 'deskSent', ''); show('ckPlan'); };
+  document.addEventListener('visibilitychange', () => { if (!document.hidden && code && !$id('ckWait').hidden) approved(); });
+
+  function open(value, sent) {
+    const hex = String(value).toUpperCase().replace(/[^0-9A-F]/g, '');
+    if (hex.length !== 16) return false;
+    code = hex.match(/.{4}/g).join('-');
+    keep('sessionStorage', 'deskCode', code);
+    document.body.classList.add('from-app');
+    $id('deskCode').textContent = code;
+    name.value = name.value || read('localStorage', 'deskName');
+    clearInterval(timer); labels();
+    const asked = PLANS.find(p => String(p.days) === sent);
+    if (asked) { plan = asked; wait(); } else show('ckPlan');
+    approved();
     return true;
   }
-  const watch = () => { stop(); timer = setInterval(() => { if (!document.hidden) check(); }, 8000); };
 
-  async function changed() {
-    stop(); done = false; paint(); say('');
-    store.set('deskCode', code.value);
-    if (!full()) return;
-    if (await check() === false && waiting()) { say('Waiting for approval. This page updates by itself.'); watch(); }
-  }
-
-  async function send() {
-    const who = name.value.trim();
-    if (!full()) { code.focus(); return say('Enter all 16 characters of the device code.'); }
-    if (!who) { name.focus(); return say('Enter your name or shop.'); }
-    if (busy) return;
-    busy = true; paint(); say('Sending…');
-    const c = code.value;
-    try {
-      if (await check() === true) return;
-      try { await rpc('request_device', { p_code: c, p_name: who, p_days: plan }); }
-      catch (e) {
-        if (e?.code !== 'PGRST202') throw e;
-        await rpc('request_device', { p_code: c, p_name: who }); // database not updated for plans yet
-      }
-      store.set('deskName', who); sentCode = c;
-      say('Request sent. Waiting for approval; this page updates by itself.');
-      watch();
-    } catch (e) { console.error(e); say(reason(e)); }
-    finally { busy = false; paint(); }
-  }
-
-  code.oninput = () => { code.value = tidy(code.value); changed(); };
-  code.onpaste = e => { e.preventDefault(); code.value = extract(e.clipboardData.getData('text')); changed(); };
-  code.onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); name.value.trim() ? send() : name.focus(); } };
-  name.onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); send(); } };
-  $id('deskPaste').onclick = async () => {
-    try { code.value = extract(await navigator.clipboard.readText()); changed(); if (!full()) say('No complete device code found on the clipboard.'); }
-    catch { code.focus(); say('Press and hold the box, then choose Paste.'); }
-  };
-  btn.onclick = send;
-  fresh.onclick = () => { code.value = ''; sentCode = ''; changed(); code.focus(); };
-  document.addEventListener('visibilitychange', () => { if (!document.hidden && waiting() && !done) check(); });
-
-  // Accepts ?device=CODE, ?code=CODE, #support?device=CODE and #device=CODE
+  // Only a link from the app (?device=CODE) opens this page
   function arrive() {
     const hash = location.hash.slice(1);
     const query = new URLSearchParams(location.search);
     const inHash = new URLSearchParams(hash.includes('?') ? hash.slice(hash.indexOf('?') + 1) : hash.includes('=') ? hash : '');
-    const pick = (...keys) => keys.map(k => query.get(k) || inHash.get(k)).find(Boolean);
-    const sent = pick('device', 'code', 'device_id', 'deviceId');
-    if (!sent) return false;
-    const who = pick('name', 'shop');
-    if (who && !name.value) name.value = who.slice(0, 80);
-    code.value = extract(sent);
-    sentCode = '';
-    history.replaceState(null, '', location.pathname + '#support');
+    const value = ['device', 'code', 'device_id', 'deviceId'].map(k => query.get(k) || inHash.get(k)).find(Boolean);
+    if (!value) return false;
+    keep('sessionStorage', 'deskSent', '');
+    const ok = open(value, '');
+    history.replaceState(null, '', location.pathname + (ok ? '#support' : ''));
     dispatchEvent(new HashChangeEvent('hashchange'));
-    changed().then(() => {
-      if (done || waiting()) return;
-      if (!full()) return say('The link did not carry a complete code. Paste it here.');
-      say(name.value.trim() ? 'Code added. Tap Request activation.' : 'Code added. Enter your name or shop.');
-      (name.value.trim() ? btn : name).focus();
-    });
     return true;
   }
-
-  // Remember where the visitor came from, so one tap takes them back
-  try { if (document.referrer && new URL(document.referrer).href !== location.href && history.length > 1) back.href = document.referrer; } catch {}
-  name.value = store.get('deskName');
-  if (!arrive()) { code.value = tidy(store.get('deskCode')); changed(); }
+  if (!arrive()) open(read('sessionStorage', 'deskCode'), read('sessionStorage', 'deskSent'));
   addEventListener('hashchange', arrive);
   // Opens the report.js widget by finding what it added to the page
   document.querySelectorAll('[data-widget]').forEach(b => b.onclick = () => {
