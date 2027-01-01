@@ -884,6 +884,49 @@
 .desk-btn{margin-top:auto;font:inherit;font-weight:600;cursor:pointer;border:0;border-radius:999px;padding:14px 22px;background:var(--tx);color:var(--bg2);transition:transform .25s}
 .desk-btn:hover{transform:translateY(-2px)}.desk-btn.soft{align-self:flex-start;background:rgba(127,137,170,.16);color:inherit}
 @media(max-width:700px){.desk-grid{grid-template-columns:1fr;grid-template-rows:none}.desk-card.wide{grid-row:auto}.desk{padding-top:92px}}
+.dock{grid-template-columns:repeat(6,minmax(0,1fr))!important;grid-auto-flow:column}
+.desk-title{font-size:clamp(1.7rem,4.6vw,2.8rem);line-height:1.1;letter-spacing:-.03em}
+.steps{display:flex;gap:8px;list-style:none;padding:0;margin:22px 0 0;counter-reset:s}
+.steps li{flex:1;counter-increment:s;font-size:.75rem;font-weight:600;opacity:.45;padding-top:10px;border-top:3px solid rgba(127,137,170,.35)}
+.steps li::before{content:counter(s) ". "}.steps li.on{opacity:1;border-color:var(--ac)}
+.desk-grid{margin-top:22px}#deskCode{font-weight:600;letter-spacing:.06em;font-size:16px}#deskName{font-size:16px}
+.desk-link{align-self:flex-start;background:none;border:0;color:var(--ac);font:inherit;font-weight:600;cursor:pointer;padding:4px 0}
+.desk-btn:disabled{opacity:.55;cursor:default;transform:none}
+@media(max-width:700px){.desk{padding-top:88px}.desk-card{padding:20px;border-radius:24px}}
+</style>
+<style>
+/* ── Refinement layer: calmer surfaces, clearer hierarchy, phone fixes ── */
+:root{--hair:rgba(40,52,90,.10);--card:rgba(255,255,255,.68);--soft:0 1px 2px rgba(25,33,66,.05),0 18px 40px -24px rgba(25,33,66,.28);--sd:rgba(30,40,70,.16);--tx3:rgba(18,20,26,.6);--bg2:#eef0f5}
+[data-theme="dark"]{--hair:rgba(255,255,255,.09);--card:rgba(30,33,44,.62);--soft:0 20px 44px -26px #000;--sd:rgba(0,0,0,.45);--tx3:rgba(245,246,248,.58);--bg2:#12141b}
+.aurora{opacity:.55}#aura{opacity:.5}
+.glass,.siderail{background:var(--card);box-shadow:var(--soft),inset 0 1px 0 rgba(255,255,255,.08);border:1px solid var(--hair)}
+.glass::before,.siderail::before{display:none}
+.btn{box-shadow:none;border-color:var(--hair)}.btn-primary{border-color:transparent;box-shadow:0 10px 24px -10px var(--ac)}
+.h-sec{margin-top:80px}
+.top .act{display:inline-flex;align-items:center;min-height:40px;padding:0 16px;border-radius:999px;background:var(--tx);color:var(--bg2);font-size:12px;font-weight:700}
+.view .desk{width:min(920px,100% - 32px);padding:0}
+.desk-card input{min-height:52px;border-color:var(--hair)}
+#deskCode{font:600 16px ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:.06em;text-align:center}
+#deskName,#deskCode{scroll-margin:120px}
+.desk-msg{display:block;min-height:1.5em;font-size:13px;line-height:1.5;text-align:center;color:var(--tx2)}
+.desk-card.done{border-color:var(--ok)}.desk-card.done #deskSend{background:#17803a;color:#fff;opacity:1}
+.desk-more{display:flex;flex-wrap:wrap;justify-content:center;gap:4px 20px}.desk-more [hidden],.desk-link[hidden]{display:none}.desk-link{min-height:44px;display:inline-flex;align-items:center}
+.dock{background:color-mix(in srgb,var(--bg2) 82%,transparent)}
+@media(max-width:700px){
+ .brand b{display:inline;font-size:14px;white-space:nowrap}
+ .top .av{display:none}
+ .view{padding:92px 0 calc(112px + env(safe-area-inset-bottom))}
+ #view-support{padding-top:92px}
+ .desk-grid{margin-top:20px;gap:12px}.desk-title{font-size:28px}
+ .desk-card:not(.wide){display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:4px 12px}
+ .desk-card:not(.wide) h3{font-size:16px}.desk-card:not(.wide) p{font-size:13px;line-height:1.45;grid-column:1}
+ .desk-card:not(.wide) .desk-btn{grid-column:2;grid-row:1/span 2;margin:0;padding:12px 16px;font-size:13px}
+ .svcs{grid-template-columns:minmax(0,1fr);gap:10px}.svc{padding:18px 20px}.svc h3{font-size:16px}.svc .sub{font-size:13px;margin-top:4px}
+ .h-sec{margin-top:56px;font-size:26px}
+ .contact-panel{min-height:0}.closing{margin-top:56px}
+}
+@media(max-width:360px){.brand b{display:none}.dock a{font-size:8.5px;letter-spacing:0}}
+@media(max-height:500px) and (orientation:landscape){.dock{height:52px;bottom:8px}.dock a span:not(.icon){display:none}}
 </style>
 </head>
 <body>
@@ -930,6 +973,7 @@
     </a>
     <div class="tr">
       <div class="av"><span class="dot"></span><span>BCA honours student</span></div>
+      <a class="act" href="#support">Activate</a>
       <button class="theme-toggle" id="themeToggle" aria-label="Toggle theme">
         <span class="icon icon-sm sun">
           <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="5"/><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/></svg>
@@ -1140,13 +1184,16 @@
   <section class="view" id="view-support">
 <div class="desk">
 <p class="desk-eye">Client desk</p>
-<h2 class="display-2">Everything you need, <span class="dim">in one place.</span></h2>
+<h2 class="desk-title">Your device, <span class="dim">approved in three steps.</span></h2>
+<ol class="steps" id="steps"><li class="on">Device code</li><li>Request</li><li>Approved</li></ol>
 <div class="desk-grid">
-<article class="desk-card wide glass">
-<h3>Activate a device</h3><p>Paste the device code shown in CSC Print Studio and send it to me. Once I approve it, tap “Check approval” there.</p>
-<input id="deskCode" placeholder="XXXX-XXXX-XXXX-XXXX" maxlength="19" autocomplete="off" aria-label="Device code">
-<input id="deskName" placeholder="Your name or shop" autocomplete="name" aria-label="Your name or shop">
-<button type="button" class="desk-btn" id="deskSend">Request activation</button><small id="deskMsg" role="status"></small></article>
+<article class="desk-card wide glass" id="deskCard">
+<h3>Activate a device</h3><p>Your code from CSC Print Studio, plus your name or shop.</p>
+<input id="deskCode" placeholder="XXXX-XXXX-XXXX-XXXX" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" enterkeyhint="next" aria-label="Device code">
+<button type="button" class="desk-link" id="deskPaste">Paste code</button>
+<input id="deskName" placeholder="Your name or shop" autocomplete="name" maxlength="80" enterkeyhint="send" aria-label="Your name or shop">
+<button type="button" class="desk-btn" id="deskSend">Request activation</button><span class="desk-msg" id="deskMsg" role="status"></span>
+<div class="desk-more"><a class="desk-link" id="deskBack" hidden>Back to CSC Print Studio</a><button type="button" class="desk-link" id="deskAgain" hidden>Send request again</button><button type="button" class="desk-link" id="deskNew" hidden>Use another code</button></div></article>
 <article class="desk-card glass"><h3>Chat</h3><p>Ask a question or follow up on a request.</p><button type="button" class="desk-btn soft" data-widget="chat">Open chat</button></article>
 <article class="desk-card glass"><h3>Report a problem</h3><p>Something broken or confusing? Tell me what happened.</p><button type="button" class="desk-btn soft" data-widget="report">Send a report</button></article>
 </div></div>
@@ -1260,6 +1307,7 @@
 
       function updatePortraits() {
         document.getElementById('fav').href = `favicon-${root.dataset.theme}.png`;
+        document.querySelector('meta[name="theme-color"]').content = root.dataset.theme === 'dark' ? '#12141b' : '#eef0f5';
         $$('.pf').forEach(img => {
           img.style.display = '';
           img.onerror = () => { img.style.display = 'none'; };
@@ -1329,6 +1377,8 @@
 
       window.addEventListener('hashchange', route);
       window.addEventListener('resize', updateIndicator);
+      document.fonts?.ready.then(updateIndicator);
+      if ('ResizeObserver' in window) new ResizeObserver(updateIndicator).observe($('.dock'));
       route();
 
       // ── TILT ──
@@ -1427,18 +1477,129 @@
 <script>
 (() => {
   const $id = id => document.getElementById(id);
-  const tidy = v => (v.toUpperCase().replace(/[^0-9A-F]/g, '').slice(0, 16).match(/.{1,4}/g) || []).join('-');
-  $id('deskCode').oninput = e => e.target.value = tidy(e.target.value);
-  const sent = new URLSearchParams(location.search).get('device');
-  if (sent) { $id('deskCode').value = tidy(sent); location.hash = 'support'; }
-  $id('deskSend').onclick = () => {
-    const code = $id('deskCode').value, name = $id('deskName').value.trim();
-    if (code.length !== 19 || !name) return $id('deskMsg').textContent = 'Enter the full device code and your name.';
-    const text = `Please activate my device.\nCode: ${code}\nName: ${name}`;
-    const wa = typeof LINKS !== 'undefined' && LINKS.whatsapp;
-    location.href = wa ? `${wa}?text=${encodeURIComponent(text)}` : `mailto:hazikmushtaq130@gmail.com?subject=Device%20activation&body=${encodeURIComponent(text)}`;
-    $id('deskMsg').textContent = wa ? 'Opening WhatsApp…' : 'Opening your email app. Press send there.';
+  const code = $id('deskCode'), name = $id('deskName'), btn = $id('deskSend');
+  const again = $id('deskAgain'), fresh = $id('deskNew'), back = $id('deskBack');
+  const say = t => $id('deskMsg').textContent = t;
+  const store = {
+    get: k => { try { return localStorage.getItem(k) || ''; } catch { return ''; } },
+    set: (k, v) => { try { localStorage.setItem(k, v); } catch {} }
   };
+  const group = h => (h.slice(0, 16).match(/.{1,4}/g) || []).join('-');
+  const tidy = v => group(v.toUpperCase().replace(/[^0-9A-F]/g, ''));
+  // Finds a code inside a longer message such as "Device code: 1A2B-..."
+  const extract = v => {
+    const m = String(v).match(/(?<![0-9A-Z])(?:[0-9A-F]{4}[\s-]?){3}[0-9A-F]{4}(?![0-9A-Z])/i);
+    return m ? tidy(m[0]) : tidy(String(v));
+  };
+  const full = () => code.value.length === 19;
+  let timer, busy = false, done = false;
+
+  const rpc = async (fn, body) => {
+    const res = await fetch('https://tipqdjloatfnfklmfcte.supabase.co/rest/v1/rpc/' + fn, { method: 'POST',
+      headers: { apikey: 'sb_publishable_p7PZ_N1EnwROQz90R9uJpA_vjrLFvNj', 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+    if (!res.ok) throw 0;
+    const text = await res.text();
+    return text ? JSON.parse(text) : null;
+  };
+  const step = n => [...$id('steps').children].forEach((li, i) => li.classList.toggle('on', i < n));
+  const waiting = () => full() && store.get('deskSent') === code.value;
+  const stop = () => clearInterval(timer);
+
+  function paint() {
+    $id('deskCard').classList.toggle('done', done);
+    step(done ? 3 : waiting() ? 2 : 1);
+    btn.disabled = done || busy;
+    btn.textContent = done ? 'Approved ✓' : waiting() ? 'Check approval' : 'Request activation';
+    again.hidden = done || !waiting();
+    fresh.hidden = !(done || waiting());
+    back.hidden = !(done && back.href);
+    $id('deskPaste').hidden = done;
+  }
+
+  // true = approved, false = not yet, null = could not check
+  async function check() {
+    const c = code.value;
+    if (!full()) return false;
+    let ok;
+    try { ok = await rpc('check_device', { p_code: c }); } catch { return null; }
+    if (c !== code.value) return false;
+    if (ok !== true) return false;
+    stop(); done = true; paint();
+    say('This device is approved. Return to CSC Print Studio; it unlocks there.');
+    return true;
+  }
+  const watch = () => { stop(); timer = setInterval(() => { if (!document.hidden) check(); }, 8000); };
+
+  async function changed() {
+    stop(); done = false; paint(); say('');
+    store.set('deskCode', code.value);
+    if (!full()) return;
+    if (await check() === false && waiting()) { say('Waiting for approval. This page updates by itself.'); watch(); }
+  }
+
+  async function send() {
+    const who = name.value.trim();
+    if (!full()) { code.focus(); return say('Enter all 16 characters of the device code.'); }
+    if (!who) { name.focus(); return say('Enter your name or shop.'); }
+    if (busy) return;
+    busy = true; paint(); say('Sending…');
+    const c = code.value;
+    try {
+      if (await check() === true) return;
+      await rpc('request_device', { p_code: c, p_name: who });
+      store.set('deskName', who); store.set('deskSent', c);
+      say('Request sent. Waiting for approval; this page updates by itself.');
+      watch();
+    } catch { say('Could not send. Check your internet and try again.'); }
+    finally { busy = false; paint(); }
+  }
+
+  code.oninput = () => { code.value = tidy(code.value); changed(); };
+  code.onpaste = e => { e.preventDefault(); code.value = extract(e.clipboardData.getData('text')); changed(); };
+  code.onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); name.value.trim() ? send() : name.focus(); } };
+  name.onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); send(); } };
+  $id('deskPaste').onclick = async () => {
+    try { code.value = extract(await navigator.clipboard.readText()); changed(); if (!full()) say('No complete device code found on the clipboard.'); }
+    catch { code.focus(); say('Press and hold the box, then choose Paste.'); }
+  };
+  btn.onclick = async () => {
+    if (!waiting()) return send();
+    say('Checking…');
+    const r = await check();
+    if (r === false) say('Not approved yet. This page updates by itself.');
+    if (r === null) say('Could not check. Check your internet and try again.');
+  };
+  again.onclick = () => { store.set('deskSent', ''); send(); };
+  fresh.onclick = () => { code.value = ''; store.set('deskSent', ''); changed(); code.focus(); };
+  document.addEventListener('visibilitychange', () => { if (!document.hidden && waiting() && !done) check(); });
+
+  // Accepts ?device=CODE, ?code=CODE, #support?device=CODE and #device=CODE
+  function arrive() {
+    const hash = location.hash.slice(1);
+    const query = new URLSearchParams(location.search);
+    const inHash = new URLSearchParams(hash.includes('?') ? hash.slice(hash.indexOf('?') + 1) : hash.includes('=') ? hash : '');
+    const pick = (...keys) => keys.map(k => query.get(k) || inHash.get(k)).find(Boolean);
+    const sent = pick('device', 'code', 'device_id', 'deviceId');
+    if (!sent) return false;
+    const who = pick('name', 'shop');
+    if (who && !name.value) name.value = who.slice(0, 80);
+    code.value = extract(sent);
+    history.replaceState(null, '', location.pathname + '#support');
+    dispatchEvent(new HashChangeEvent('hashchange'));
+    changed().then(() => {
+      if (done || waiting()) return;
+      if (!full()) return say('The link did not carry a complete code. Paste it here.');
+      say(name.value.trim() ? 'Code added. Tap Request activation.' : 'Code added. Enter your name or shop.');
+      (name.value.trim() ? btn : name).focus();
+    });
+    return true;
+  }
+
+  // Remember where the visitor came from, so one tap takes them back
+  try { if (document.referrer && new URL(document.referrer).href !== location.href && history.length > 1) back.href = document.referrer; } catch {}
+  name.value = store.get('deskName');
+  if (!arrive()) { code.value = tidy(store.get('deskCode')); changed(); }
+  addEventListener('hashchange', arrive);
   // Opens the report.js widget by finding what it added to the page
   document.querySelectorAll('[data-widget]').forEach(b => b.onclick = () => {
     const added = [...document.body.children].filter(e => !window.beforeDesk.has(e) && !['SCRIPT', 'STYLE'].includes(e.tagName) && e.id !== 'aura');
