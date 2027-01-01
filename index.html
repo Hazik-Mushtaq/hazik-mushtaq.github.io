@@ -1193,7 +1193,7 @@
 <button type="button" class="desk-link" id="deskPaste">Paste code</button>
 <input id="deskName" placeholder="Your name or shop" autocomplete="name" maxlength="80" enterkeyhint="send" aria-label="Your name or shop">
 <button type="button" class="desk-btn" id="deskSend">Request activation</button><span class="desk-msg" id="deskMsg" role="status"></span>
-<div class="desk-more"><a class="desk-link" id="deskBack" hidden>Back to CSC Print Studio</a><button type="button" class="desk-link" id="deskAgain" hidden>Send request again</button><button type="button" class="desk-link" id="deskNew" hidden>Use another code</button></div></article>
+<div class="desk-more"><a class="desk-link" id="deskBack" hidden>Back to CSC Print Studio</a><button type="button" class="desk-link" id="deskNew" hidden>Use another code</button></div></article>
 <article class="desk-card glass"><h3>Chat</h3><p>Ask a question or follow up on a request.</p><button type="button" class="desk-btn soft" data-widget="chat">Open chat</button></article>
 <article class="desk-card glass"><h3>Report a problem</h3><p>Something broken or confusing? Tell me what happened.</p><button type="button" class="desk-btn soft" data-widget="report">Send a report</button></article>
 </div></div>
@@ -1478,7 +1478,7 @@
 (() => {
   const $id = id => document.getElementById(id);
   const code = $id('deskCode'), name = $id('deskName'), btn = $id('deskSend');
-  const again = $id('deskAgain'), fresh = $id('deskNew'), back = $id('deskBack');
+  const fresh = $id('deskNew'), back = $id('deskBack');
   const say = t => $id('deskMsg').textContent = t;
   const store = {
     get: k => { try { return localStorage.getItem(k) || ''; } catch { return ''; } },
@@ -1515,15 +1515,15 @@
     return (e.message ? e.message.slice(0, 160) : 'The server could not take the request.') + ref;
   };
   const step = n => [...$id('steps').children].forEach((li, i) => li.classList.toggle('on', i < n));
-  const waiting = () => full() && store.get('deskSent') === code.value;
+  let sentCode = ''; // only for this visit, so a new visit can always apply
+  const waiting = () => full() && sentCode === code.value;
   const stop = () => clearInterval(timer);
 
   function paint() {
     $id('deskCard').classList.toggle('done', done);
     step(done ? 3 : waiting() ? 2 : 1);
-    btn.disabled = done || busy;
-    btn.textContent = done ? 'Approved ✓' : waiting() ? 'Check approval' : 'Request activation';
-    again.hidden = done || !waiting();
+    btn.disabled = done || busy || waiting();
+    btn.textContent = done ? 'Approved ✓' : waiting() ? 'Request sent ✓' : 'Request activation';
     fresh.hidden = !(done || waiting());
     back.hidden = !(done && back.href);
     $id('deskPaste').hidden = done;
@@ -1560,7 +1560,7 @@
     try {
       if (await check() === true) return;
       await rpc('request_device', { p_code: c, p_name: who });
-      store.set('deskName', who); store.set('deskSent', c);
+      store.set('deskName', who); sentCode = c;
       say('Request sent. Waiting for approval; this page updates by itself.');
       watch();
     } catch (e) { console.error(e); say(reason(e)); }
@@ -1575,15 +1575,8 @@
     try { code.value = extract(await navigator.clipboard.readText()); changed(); if (!full()) say('No complete device code found on the clipboard.'); }
     catch { code.focus(); say('Press and hold the box, then choose Paste.'); }
   };
-  btn.onclick = async () => {
-    if (!waiting()) return send();
-    say('Checking…');
-    const r = await check();
-    if (r === false) say('Not approved yet. This page updates by itself.');
-    if (r === null) say('Could not check. Check your internet and try again.');
-  };
-  again.onclick = () => { store.set('deskSent', ''); send(); };
-  fresh.onclick = () => { code.value = ''; store.set('deskSent', ''); changed(); code.focus(); };
+  btn.onclick = send;
+  fresh.onclick = () => { code.value = ''; sentCode = ''; changed(); code.focus(); };
   document.addEventListener('visibilitychange', () => { if (!document.hidden && waiting() && !done) check(); });
 
   // Accepts ?device=CODE, ?code=CODE, #support?device=CODE and #device=CODE
@@ -1597,6 +1590,7 @@
     const who = pick('name', 'shop');
     if (who && !name.value) name.value = who.slice(0, 80);
     code.value = extract(sent);
+    sentCode = '';
     history.replaceState(null, '', location.pathname + '#support');
     dispatchEvent(new HashChangeEvent('hashchange'));
     changed().then(() => {
