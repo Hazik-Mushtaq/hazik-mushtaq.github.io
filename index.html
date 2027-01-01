@@ -868,6 +868,23 @@
     ::view-transition-new(root) { animation: reveal 0.85s var(--e); }
     @keyframes reveal { from { clip-path: circle(0 at var(--cx, 50%) var(--cy, 0)); } to { clip-path: circle(150% at var(--cx, 50%) var(--cy, 0)); } }
   </style>
+<style>
+#aura{position:fixed;inset:0;z-index:-1;pointer-events:none;background:
+ radial-gradient(60vw 50vh at 12% 8%,rgba(112,132,255,.20),transparent 70%),
+ radial-gradient(50vw 55vh at 92% 22%,rgba(190,140,255,.16),transparent 70%),
+ radial-gradient(70vw 55vh at 50% 108%,rgba(64,196,190,.15),transparent 70%)}
+[data-theme="dark"] #aura{opacity:.8}
+.desk{width:min(920px,100% - 32px);margin:0 auto;padding:112px 0 130px}
+.desk-eye{letter-spacing:.02em;opacity:.6;margin-bottom:8px}
+.desk-grid{display:grid;grid-template-columns:1.35fr 1fr;grid-template-rows:1fr 1fr;gap:18px;margin-top:36px}
+.desk-card{display:flex;flex-direction:column;gap:12px;padding:28px;border-radius:30px}
+.desk-card.wide{grid-row:span 2}.desk-card h3{font-size:1.35rem}.desk-card p{opacity:.7;line-height:1.6}
+.desk-card input{width:100%;font:inherit;color:inherit;background:rgba(127,137,170,.12);border:1px solid rgba(127,137,170,.25);border-radius:16px;padding:14px 16px}
+.desk-card input:focus-visible{outline:2px solid var(--ac)}
+.desk-btn{margin-top:auto;font:inherit;font-weight:600;cursor:pointer;border:0;border-radius:999px;padding:14px 22px;background:var(--tx);color:var(--bg2);transition:transform .25s}
+.desk-btn:hover{transform:translateY(-2px)}.desk-btn.soft{align-self:flex-start;background:rgba(127,137,170,.16);color:inherit}
+@media(max-width:700px){.desk-grid{grid-template-columns:1fr;grid-template-rows:none}.desk-card.wide{grid-row:auto}.desk{padding-top:92px}}
+</style>
 </head>
 <body>
 
@@ -902,7 +919,8 @@
         <svg viewBox="0 0 24 24"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
       </span>
     </a>
-  </nav>
+  <a href="#support" data-view="support" aria-label="Client desk"><span class="icon"><svg viewBox="0 0 24 24"><path d="M12 3l7 3v5c0 5-3 8-7 10-4-2-7-5-7-10V6z"/><path d="M9 12l2 2 4-4"/></svg></span></a>
+</nav>
 
   <!-- ── TOP BAR ── -->
   <header class="top glass">
@@ -1119,7 +1137,21 @@
         </div>
       </div>
     </section>
-  </main>
+  <section class="view" id="view-support">
+<div class="desk">
+<p class="desk-eye">Client desk</p>
+<h2 class="display-2">Everything you need, <span class="dim">in one place.</span></h2>
+<div class="desk-grid">
+<article class="desk-card wide glass">
+<h3>Activate a device</h3><p>Paste the device code shown in CSC Print Studio and send it to me. Once I approve it, tap “Check approval” there.</p>
+<input id="deskCode" placeholder="XXXX-XXXX-XXXX-XXXX" maxlength="19" autocomplete="off" aria-label="Device code">
+<input id="deskName" placeholder="Your name or shop" autocomplete="name" aria-label="Your name or shop">
+<button type="button" class="desk-btn" id="deskSend">Request activation</button><small id="deskMsg" role="status"></small></article>
+<article class="desk-card glass"><h3>Chat</h3><p>Ask a question or follow up on a request.</p><button type="button" class="desk-btn soft" data-widget="chat">Open chat</button></article>
+<article class="desk-card glass"><h3>Report a problem</h3><p>Something broken or confusing? Tell me what happened.</p><button type="button" class="desk-btn soft" data-widget="report">Send a report</button></article>
+</div></div>
+</section>
+</main>
 
   <!-- ── MOBILE / TABLET DOCK ── -->
   <nav class="dock glass" aria-label="Primary (mobile)">
@@ -1154,7 +1186,8 @@
       </span>
       <span>Contact</span>
     </a>
-  </nav>
+  <a href="#support" data-view="support"><span class="icon"><svg viewBox="0 0 24 24"><path d="M12 3l7 3v5c0 5-3 8-7 10-4-2-7-5-7-10V6z"/><path d="M9 12l2 2 4-4"/></svg></span><span>Desk</span></a>
+</nav>
 
   <script>
     (function() {
@@ -1265,8 +1298,8 @@
       });
 
       // ── ROUTER ──
-      const views = ['home', 'work', 'lab', 'about', 'contact'];
-      const titles = { home: 'Software Developer', work: 'Work', lab: 'Lab', about: 'About', contact: 'Contact' };
+      const views = ['home', 'work', 'lab', 'about', 'contact', 'support'];
+      const titles = { home: 'Software Developer', work: 'Work', lab: 'Lab', about: 'About', contact: 'Contact', support: 'Client desk' };
 
       function updateIndicator() {
         const activeDock = $('.dock a.on');
@@ -1388,6 +1421,32 @@
     })();
   </script>
 
+  <script>window.beforeDesk = new Set(document.body.children);</script>
   <script src="report.js" data-key="sb_publishable_p7PZ_N1EnwROQz90R9uJpA_vjrLFvNj" data-project="portfolio" data-endpoint="https://tipqdjloatfnfklmfcte.supabase.co/functions/v1/submit" data-version="1.0"></script>
+<div id="aura" aria-hidden="true"></div>
+<script>
+(() => {
+  const $id = id => document.getElementById(id);
+  const tidy = v => (v.toUpperCase().replace(/[^0-9A-F]/g, '').slice(0, 16).match(/.{1,4}/g) || []).join('-');
+  $id('deskCode').oninput = e => e.target.value = tidy(e.target.value);
+  const sent = new URLSearchParams(location.search).get('device');
+  if (sent) { $id('deskCode').value = tidy(sent); location.hash = 'support'; }
+  $id('deskSend').onclick = () => {
+    const code = $id('deskCode').value, name = $id('deskName').value.trim();
+    if (code.length !== 19 || !name) return $id('deskMsg').textContent = 'Enter the full device code and your name.';
+    const text = `Please activate my device.\nCode: ${code}\nName: ${name}`;
+    const wa = typeof LINKS !== 'undefined' && LINKS.whatsapp;
+    location.href = wa ? `${wa}?text=${encodeURIComponent(text)}` : `mailto:hazikmushtaq130@gmail.com?subject=Device%20activation&body=${encodeURIComponent(text)}`;
+    $id('deskMsg').textContent = wa ? 'Opening WhatsApp…' : 'Opening your email app. Press send there.';
+  };
+  // Opens the report.js widget by finding what it added to the page
+  document.querySelectorAll('[data-widget]').forEach(b => b.onclick = () => {
+    const added = [...document.body.children].filter(e => !window.beforeDesk.has(e) && !['SCRIPT', 'STYLE'].includes(e.tagName) && e.id !== 'aura');
+    const buttons = added.flatMap(e => [...(e.shadowRoot || e).querySelectorAll('button'), ...(e.tagName === 'BUTTON' ? [e] : [])]);
+    const hit = buttons.find(x => (x.textContent + x.getAttribute('aria-label')).toLowerCase().includes(b.dataset.widget)) || buttons[0];
+    if (hit) setTimeout(() => hit.click()); else location.hash = 'contact';
+  });
+})();
+</script>
 </body>
 </html>
