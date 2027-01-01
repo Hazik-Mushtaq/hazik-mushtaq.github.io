@@ -1,8 +1,9 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex">
 <title>Workspace — Administration</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
@@ -184,7 +185,7 @@ dialog h2,dialog h3{text-align:center;font-size:16px;margin:8px 0 16px}
   <nav class="nav">
    <button class="active" data-view="overview"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/></svg>Home</button>
    <button data-view="inbox"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v14H4zM4 14h5l1 2h4l1-2h5"/></svg>Reports <span class="nav-count" id="newCount">0</span></button>
-   <button data-view="premium"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l7 3v5c0 5-3 8-7 10-4-2-7-5-7-10V6z"/></svg>Premium</button>
+   <button data-view="premium"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l7 3v5c0 5-3 8-7 10-4-2-7-5-7-10V6z"/></svg>Premium <span class="nav-count"></span></button>
 <button data-view="chat"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4c5 0 9 3.2 9 7.5S17 19 12 19c-1 0-2-.1-2.9-.4L4 20l1.4-3.700C4 15 3 13.400 3 11.500 3 7.200 7 4 12 4z"/></svg>Chat</button>
   </nav>
 
@@ -217,13 +218,16 @@ dialog h2,dialog h3{text-align:center;font-size:16px;margin:8px 0 16px}
    <section id="premiumView" hidden>
 <div class="page-heading"><div><h1>Premium</h1><p class="subtitle" id="licCount">Device approvals</p></div></div>
 <section class="panel lic">
+<h2>Approve a device</h2>
 <form id="licForm">
-<input id="licCode" placeholder="Paste device code" required autocomplete="off" aria-label="Device code">
+<input id="licCode" placeholder="Device code" required autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="Device code">
 <input id="licName" placeholder="Customer or shop name" required aria-label="Name">
 <select id="licDays" aria-label="Period"><option value="7">7 days trial</option><option value="30" selected>1 month</option><option value="90">3 months</option><option value="180">6 months</option><option value="365">1 year</option><option value="0">Lifetime</option><option value="date">Until a date</option></select>
 <input id="licDate" type="date" hidden aria-label="Last day">
 <button class="go">Approve</button></form>
-<div class="lic-tools"><input id="licSearch" placeholder="Search name or code" aria-label="Search"><select id="licFilter" aria-label="Filter"><option value="">All</option><option>Active</option><option>Expiring</option><option>Expired</option><option>Stopped</option></select></div>
+</section>
+<section class="panel lic">
+<div class="lic-tools"><input id="licSearch" type="search" placeholder="Search" aria-label="Search name or code"><select id="licFilter" aria-label="Filter"><option value="">All</option><option>Pending</option><option>Active</option><option>Expiring</option><option>Expired</option><option>Stopped</option></select></div>
 <div id="licList" aria-live="polite"></div>
 </section></section>
 
@@ -237,6 +241,8 @@ dialog h2,dialog h3{text-align:center;font-size:16px;margin:8px 0 16px}
      </div>
      <button class="btn primary" id="goInbox">View reports</button>
     </div>
+
+    <button type="button" class="alert" id="pendingCard" hidden><span><strong></strong><small>Review and approve</small></span><b aria-hidden="true">›</b></button>
 
     <div class="metrics">
      <button class="metric" data-go="all">
@@ -981,7 +987,7 @@ function renderDetail(r,notes,activity,replies){
 
 async function updateRecord(r,key,value){
  try{
-  check(await db.from('submissions').update({[key]:value}).eq('id',r.id));
+  if(!check(await db.from('submissions').update({[key]:value}).eq('id',r.id).select())?.length)throw new Error('your database did not allow it');
   r[key]=value;
   updateOverview();
   renderRecent();
@@ -1055,7 +1061,7 @@ $('applyBulk').onclick=async()=>{
  const ids=[...selected];
  $('applyBulk').disabled=true;
  try{
-  check(await db.from('submissions').update(change).in('id',ids));
+  if((check(await db.from('submissions').update(change).in('id',ids).select())||[]).length!==ids.length){await load();throw new Error('some records were not changed')}
   records.forEach(r=>{if(selected.has(r.id))Object.assign(r,change)});
   selected.clear();
   updateOverview();
@@ -1098,7 +1104,7 @@ $('themeToggle').onclick=()=>{
 };
 
 try{
- const saved=localStorage.getItem('workspace-theme');
+ const saved=localStorage.getItem('workspace-theme')||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':null);
  if(saved){
   document.documentElement.dataset.theme=saved;
   $('themeName').textContent=pretty(saved);
@@ -1164,36 +1170,66 @@ start();
 .lic-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:14px 0;border-top:1px solid var(--line)}
 .lic-row div{flex:1;min-width:220px}.lic-row small{display:block;color:var(--muted)}.lic [hidden]{display:none}
 </style>
+<style>
+.alert{display:flex;align-items:center;justify-content:space-between;gap:16px;width:100%;margin-bottom:16px;padding:20px 24px;border:0;border-radius:24px;background:var(--blue);color:var(--on-blue);text-align:left;box-shadow:var(--lift)}
+.alert strong,.alert small{display:block}.alert strong{font-size:16px}.alert small{opacity:.85}.alert b{font-size:28px}
+.lic{padding:20px;margin-bottom:16px}.lic h2{font-size:16px;margin-bottom:12px}
+#licForm,.lic-tools{margin-bottom:0}#licForm input,.lic-tools input{min-width:0;flex:1 1 200px}
+.lic input,.lic select,.lic button{min-height:44px}.lic button.go{font-weight:600;border-color:transparent}
+.lic-tools{flex-wrap:nowrap}.lic-tools input{flex:1}
+.lic-row{display:block;padding:16px 0;margin-top:14px}
+.lic-row.focus{border:2px solid var(--blue);border-radius:18px;padding:14px}
+.lic-head{display:flex;justify-content:space-between;align-items:center;gap:12px}.lic-head strong{font-size:15px;min-width:0;overflow-wrap:anywhere}
+.lic-row code{display:block;font:13px ui-monospace,Menlo,monospace;margin:4px 0;overflow-wrap:anywhere}
+.lic-acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}.lic-acts .danger{color:var(--red);background:none;margin-left:auto}
+.pill.pending{color:var(--blue)}.pill.active{color:var(--green)}.pill.expiring{color:var(--orange)}.pill.expired,.pill.stopped{color:var(--red)}
+@media(max-width:720px){
+ #licForm>*{flex:1 1 100%!important;width:100%}
+ .lic input,.lic select{font-size:16px}.lic-tools select{max-width:42%}
+ .content{padding-top:calc(24px + env(safe-area-inset-top))}.topbar{top:calc(24px + env(safe-area-inset-top))}
+}
+</style>
 <script>
 (()=>{
 let list=[];
 const DAY=864e5;
-const state=l=>l.blocked?'Stopped':!l.expires_at?'Active':new Date(l.expires_at)<Date.now()?'Expired':new Date(l.expires_at)-Date.now()<7*DAY?'Expiring':'Active';
+const state=l=>l.pending?'Pending':l.blocked?'Stopped':!l.expires_at?'Active':new Date(l.expires_at)<Date.now()?'Expired':new Date(l.expires_at)-Date.now()<7*DAY?'Expiring':'Active';
 const run=async q=>{try{check(await q);await loadLic();return true}catch(e){toast(e.message)}};
 const table=()=>db.from('device_licences');
 async function loadLic(){
-  try{list=check(await table().select('*').order('created_at',{ascending:false}))||[];draw()}
+  try{list=check(await table().select('*').order('pending',{ascending:false}).order('created_at',{ascending:false}))||[];badge(list.filter(l=>l.pending).length);draw()}
   catch(e){$('licList').textContent='Could not load. Run licences.sql in Supabase. '+e.message}
 }
+const left=l=>{
+  if(l.pending)return 'Waiting for approval';
+  if(!l.expires_at)return 'Lifetime';
+  const d=Math.ceil((new Date(l.expires_at)-Date.now())/DAY);
+  return d>0?`${d} ${d===1?'day':'days'} left · until ${date(l.expires_at)}`:`Ended ${date(l.expires_at)}`;
+};
+let focusCode='';
 function draw(){
   const q=$('licSearch').value.toLowerCase(),f=$('licFilter').value;
   const n=x=>list.filter(l=>state(l)===x).length;
-  $('licCount').textContent=`${n('Active')+n('Expiring')} active · ${n('Expiring')} expiring · ${n('Expired')} expired · ${n('Stopped')} stopped`;
+  $('licCount').textContent=`${n('Pending')} pending · ${n('Active')+n('Expiring')} active · ${n('Expired')} expired · ${n('Stopped')} stopped`;
+  const period=$('licDays').selectedOptions[0].textContent.toLowerCase();
   const rows=list.filter(l=>(!f||state(l)===f)&&(l.name+' '+l.code).toLowerCase().includes(q)).map(l=>{
-    const row=make('div','',{className:'lic-row'}),info=make('div');
-    info.append(make('strong',`${l.name} · ${state(l)}`),make('small',`${l.code} · ${l.expires_at?'until '+date(l.expires_at):'lifetime'} · last used ${date(l.last_seen)}`));
-    const btn=(t,fn)=>row.append(make('button',t,{type:'button',onclick:fn}));
-    row.append(info);
-    const mine=()=>table();
-    btn(l.blocked?'Resume':'Stop',()=>run(mine().update({blocked:!l.blocked}).eq('code',l.code)));
-    if(l.expires_at)btn('+30 days',()=>run(mine().update({expires_at:new Date(Math.max(Date.now(),new Date(l.expires_at))+30*DAY).toISOString()}).eq('code',l.code)));
-    btn('Copy',()=>navigator.clipboard.writeText(l.code).then(()=>toast('Code copied')));
-    btn('Delete',()=>confirm(`Delete ${l.name}?`)&&run(mine().delete().eq('code',l.code)));
+    const row=make('div','',{className:'lic-row '+state(l).toLowerCase()+(l.code===focusCode?' focus':'')});
+    const head=make('div','',{className:'lic-head'}),acts=make('div','',{className:'lic-acts'});
+    head.append(make('strong',l.name||'No name'),make('span',state(l),{className:'pill '+state(l).toLowerCase()}));
+    row.append(head,make('code',l.code),make('small',left(l)+(l.last_seen?' · last used '+date(l.last_seen):'')),acts);
+    const btn=(t,fn,kind='')=>{const b=make('button',t,{type:'button',className:kind});b.onclick=async()=>{b.disabled=true;await fn();b.disabled=false};acts.append(b)};
+    const set=body=>run(table().update(body).eq('code',l.code));
+    if(l.pending){
+      btn(period==='until a date'?'Approve to chosen date':'Approve · '+period,async()=>{const end=periodEnd();if(end!==undefined&&await set({pending:false,blocked:false,expires_at:end}))toast('Device approved')},'go');
+    }else btn(l.blocked?'Resume':'Stop',()=>set({blocked:!l.blocked}));
+    if(l.expires_at&&!l.pending)btn('+30 days',()=>set({expires_at:new Date(Math.max(Date.now(),new Date(l.expires_at))+30*DAY).toISOString()}));
+    btn('Copy',()=>copy(l.code));
+    btn('Delete',()=>ask(`Delete ${l.name||l.code}?`,[['Delete device',()=>run(table().delete().eq('code',l.code)),'danger']]),'danger');
     return row;
   });
-  $('licList').replaceChildren(...(rows.length?rows:[make('p','No devices here yet.')]));
+  $('licList').replaceChildren(...(rows.length?rows:[make('p',list.length?'No devices match.':'No devices here yet.',{className:'empty'})]));
 }
-$('licDays').onchange=e=>{$('licDate').hidden=e.target.value!=='date';$('licDate').required=e.target.value==='date'};
+$('licDays').onchange=e=>{$('licDate').hidden=e.target.value!=='date';$('licDate').required=e.target.value==='date';draw()};
 $('licSearch').oninput=$('licFilter').onchange=draw;
 $('licForm').onsubmit=async e=>{
   e.preventDefault();
@@ -1202,11 +1238,64 @@ $('licForm').onsubmit=async e=>{
   const code=hex.match(/.{4}/g).join('-'),v=$('licDays').value;
   const end=v==='date'?new Date($('licDate').value+'T23:59:59'):v==='0'?null:new Date(Date.now()+v*DAY);
   if(end&&end<Date.now())return toast('Choose a date in the future.');
-  if(list.some(l=>l.code===code)&&!confirm('This device is already listed. Replace its approval?'))return;
-  if(await run(table().upsert({code,name:$('licName').value.trim(),expires_at:end&&end.toISOString(),blocked:false}))){e.target.reset();$('licDate').hidden=true;toast('Device approved')}
+  if(list.some(l=>l.code===code&&!l.pending)&&!confirm('This device is already listed. Replace its approval?'))return;
+  if(await run(table().upsert({code,name:$('licName').value.trim(),expires_at:end&&end.toISOString(),blocked:false,pending:false}))){e.target.reset();$('licDate').hidden=true;toast('Device approved')}
 };
+// The period chosen in the form at the top is used for Approve on a request
+const periodEnd=()=>{
+  const v=$('licDays').value;
+  if(v==='0')return null;
+  const end=v==='date'?new Date($('licDate').value+'T23:59:59'):new Date(Date.now()+v*DAY);
+  if(!(end>Date.now())){toast('Choose a date in the future.');return}
+  return end.toISOString();
+};
+const badge=n=>{
+  document.querySelector('[data-view="premium"] .nav-count').textContent=n||'';
+  $('pendingCard').hidden=!n;
+  $('pendingCard').querySelector('strong').textContent=`${n} ${n===1?'device is':'devices are'} waiting for approval`;
+};
+const countPending=async()=>{const r=await table().select('code',{count:'exact',head:true}).eq('pending',true);if(!r.error)badge(r.count)};
+db.auth.onAuthStateChange((e,session)=>{if(session)setTimeout(countPending)});
+setInterval(countPending,60000);
 const base=switchView;
 switchView=view=>{base(view);$('premiumView').hidden=view!=='premium';if(view==='premium'){$('breadcrumb').textContent='Premium';loadLic()}};
+$('pendingCard').onclick=()=>{$('licFilter').value='Pending';switchView('premium')};
+$('refresh').addEventListener('click',()=>{if(!$('premiumView').hidden)loadLic();else countPending()});
+
+// Link from elsewhere: admin-index.html?device=CODE&name=SHOP opens approval with the fields filled.
+// It never approves by itself; you still press the button.
+const query=new URLSearchParams(location.search||location.hash.slice(1));
+let arrived=query.get('device')||query.get('code');
+const arrivedName=query.get('name')||query.get('shop')||'';
+if(arrived)history.replaceState(null,'',location.pathname);
+async function openArrived(){
+  if(!arrived||$('app').hidden)return;
+  const hex=arrived.toUpperCase().replace(/[^0-9A-F]/g,'');arrived='';
+  if(hex.length!==16)return toast('The link did not carry a complete device code.');
+  const code=hex.match(/.{4}/g).join('-');
+  base('premium');$('premiumView').hidden=false;$('breadcrumb').textContent='Premium';
+  document.querySelector('[data-view="premium"]').classList.add('active');
+  $('licCode').value=code;$('licName').value=arrivedName.slice(0,80);
+  await loadLic();
+  const found=list.find(l=>l.code===code);
+  if(found){
+    focusCode=code;$('licSearch').value=code;$('licFilter').value='';$('licName').value=found.name||arrivedName;draw();
+    toast(found.pending?'Request found. Choose a period and approve.':'This device is already listed.');
+  }else ($('licName').value?document.querySelector('#licForm .go'):$('licName')).focus();
+}
+new MutationObserver(openArrived).observe($('app'),{attributes:true,attributeFilter:['hidden']});
+openArrived();
+
+// The phone's Back button closes an open report or chat instead of leaving the app
+const panes=['inboxView','chatView'].map($);
+const isOpen=()=>matchMedia('(max-width:1000px)').matches&&panes.some(p=>!p.hidden&&p.classList.contains('reading'));
+let pushed=false;
+const sync=()=>{
+  if(isOpen()&&!pushed){history.pushState({pane:1},'');pushed=true}
+  else if(!isOpen()&&pushed){pushed=false;if(history.state?.pane)history.back()}
+};
+panes.forEach(p=>new MutationObserver(sync).observe(p,{attributes:true,attributeFilter:['class','hidden']}));
+addEventListener('popstate',()=>{if(pushed&&!history.state?.pane){pushed=false;panes.forEach(p=>p.classList.remove('reading'))}});
 })();
 </script>
 <script src="admin-chat.js"></script>

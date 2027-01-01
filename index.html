@@ -1497,9 +1497,22 @@
   const rpc = async (fn, body) => {
     const res = await fetch('https://tipqdjloatfnfklmfcte.supabase.co/rest/v1/rpc/' + fn, { method: 'POST',
       headers: { apikey: 'sb_publishable_p7PZ_N1EnwROQz90R9uJpA_vjrLFvNj', 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
-    if (!res.ok) throw 0;
     const text = await res.text();
+    if (!res.ok) {
+      let info = {};
+      try { info = JSON.parse(text); } catch {}
+      throw { status: res.status, code: info.code || '', message: info.message || '' };
+    }
     return text ? JSON.parse(text) : null;
+  };
+  // Says what actually went wrong, so it can be fixed
+  const reason = e => {
+    if (!e?.status) return navigator.onLine === false ? 'You are offline. Connect to the internet and try again.'
+      : 'Could not reach the server. Try again in a minute; if it continues, contact Hazik.';
+    const ref = ` (error ${e.status}${e.code ? ' ' + e.code : ''})`;
+    if (e.code === 'PGRST202') return 'Activation is not set up on the server yet. Please contact Hazik.' + ref;
+    if (e.status === 401 || e.status === 403 || e.code === '42501') return 'The server refused the request. Please contact Hazik.' + ref;
+    return (e.message ? e.message.slice(0, 160) : 'The server could not take the request.') + ref;
   };
   const step = n => [...$id('steps').children].forEach((li, i) => li.classList.toggle('on', i < n));
   const waiting = () => full() && store.get('deskSent') === code.value;
@@ -1550,7 +1563,7 @@
       store.set('deskName', who); store.set('deskSent', c);
       say('Request sent. Waiting for approval; this page updates by itself.');
       watch();
-    } catch { say('Could not send. Check your internet and try again.'); }
+    } catch (e) { console.error(e); say(reason(e)); }
     finally { busy = false; paint(); }
   }
 
